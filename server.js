@@ -39,11 +39,9 @@ mongoose.connect(process.env.MONGO_URI)
         console.log("MongoDB connected");
 
     })
-    .catch((error) => {
-
-        console.log("MongoDB connection error");
-
-    });
+   .catch((error) => {
+    console.error("MongoDB connection error:", error);
+});
 const authRoutes = require("./routes/authroutes");
 const dashboardRoutes = require("./routes/dashboardroutes");
 app.use("/", jobRoutes);
