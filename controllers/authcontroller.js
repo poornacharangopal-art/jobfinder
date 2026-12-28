@@ -11,25 +11,46 @@ const Resume=require("../models/Resume");
     res.render("signup");
 
 }
-exports.signup=async(req,res)=>{
-    const{Name,Gmail,Password}=req.body;
-    let candidate=await Candidate.findOne({
-        Gmail:Gmail
-    });
-    if(candidate){
-        return res.send("email already exists");
+exports.signup = async (req, res) => {
+    try {
+        console.log("SIGNUP STARTED");
+
+        const { Name, Gmail, Password } = req.body;
+
+        console.log("FORM DATA RECEIVED");
+
+        let candidate = await Candidate.findOne({ Gmail });
+
+        if (candidate) {
+            return res.send("Email already exists");
+        }
+
+        console.log("MONGODB QUERY SUCCESS");
+
+        candidate = new Candidate({
+            Name,
+            Gmail,
+            Password
+        });
+
+        await candidate.save();
+
+        console.log("CANDIDATE SAVED");
+
+        req.session.candidateId = candidate._id;
+
+        console.log("SESSION CREATED");
+
+        return res.render("Dashboard", {
+            user: candidate
+        });
+
+    } catch (error) {
+        console.error("SIGNUP ERROR:", error);
+
+        return res.status(500).send("Signup failed: " + error.message);
     }
-    candidate=new Candidate({
-        Name:Name,
-        Gmail:Gmail,
-        Password:Password
-    });
-    await candidate.save();
-    req.session.candidateId=candidate._id;
-    return res.render("Dashboard",{
-        user:candidate
-    });
-}
+};
 exports.loginPage=async(req,res)=>{
     res.render("login");
 }
